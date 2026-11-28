@@ -148,6 +148,23 @@ function initServiceSelectButtons() {
   });
 }
 
+// Helper: Save booking to local storage and dispatch cross-tab update
+function saveBookingToLocal(booking) {
+  try {
+    const localList = JSON.parse(localStorage.getItem('pk_local_bookings') || '[]');
+    const idx = localList.findIndex(b => b.id === booking.id);
+    if (idx >= 0) {
+      localList[idx] = { ...localList[idx], ...booking };
+    } else {
+      localList.unshift(booking);
+    }
+    localStorage.setItem('pk_local_bookings', JSON.stringify(localList));
+    window.dispatchEvent(new CustomEvent('pk_booking_added', { detail: booking }));
+  } catch (e) {
+    console.warn('Could not save to localStorage:', e);
+  }
+}
+
 // 6. Booking Form Submission & WhatsApp Sync
 function initBookingForm() {
   const form = document.getElementById('bookingForm');
@@ -196,6 +213,20 @@ function initBookingForm() {
       notes
     };
 
+    // Immediately generate client-side record so admin portal gets it instantly
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    const clientBooking = {
+      id: `PK-${dateStr}-${randomNum}`,
+      ...payload,
+      status: 'New',
+      adminNotes: '',
+      createdAt: new Date().toISOString()
+    };
+
+    // Persist immediately in localStorage
+    saveBookingToLocal(clientBooking);
+
     try {
       const response = await fetch('/api/bookings', {
         method: 'POST',
@@ -207,7 +238,8 @@ function initBookingForm() {
 
       if (response.ok) {
         const result = await response.json();
-        if (result.success) {
+        if (result.success && result.booking) {
+          saveBookingToLocal(result.booking);
           showConfirmationModal(result.booking, result.waUrl, result.emailUrl);
           try {
             window.open(result.waUrl, '_blank');
@@ -221,19 +253,6 @@ function initBookingForm() {
       throw new Error('API offline or static hosting environment');
     } catch (err) {
       console.warn('Handling booking with direct client-side WhatsApp dispatch:', err);
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const clientBooking = {
-        id: `PK-${dateStr}-${randomNum}`,
-        ...payload,
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        const localList = JSON.parse(localStorage.getItem('pk_local_bookings') || '[]');
-        localList.unshift(clientBooking);
-        localStorage.setItem('pk_local_bookings', JSON.stringify(localList));
-      } catch (e) {}
 
       const ownerNumber = '916301965520';
       const waText = 

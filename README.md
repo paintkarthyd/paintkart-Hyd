@@ -10,7 +10,7 @@ Built specifically according to Paintkart's corporate profile, credentials, and 
 ## 🌟 Key Highlights & Features
 
 1. **Portfolio & Brand Showcase**:
-   - Company profile & background (8–10 years experience, 25–30 painter workforce, Hyderabad base).
+   - Company profile & background (8–10+ years experience, 30+ skilled painters per project, Hyderabad base).
    - Core approach: Practical site coordination, workforce planning, workmanship, and clear communication.
    - Comprehensive showcase of all **7 Core Services** (strictly **NO prices listed**, as requested).
    - Capabilities & Corporate Partnerships section (Direct contracting, Subcontracts, Corporate vendor registration).
