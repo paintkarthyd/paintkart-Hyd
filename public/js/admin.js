@@ -39,26 +39,32 @@ function getAuthHeaders() {
   return headers;
 }
 
-// 1. Session Check & Instant Authentication
+// 1. Session Check & Authentication (Requires Manual Credential Entry)
 function initAuth() {
   const loginForm = document.getElementById('adminLoginForm');
   const logoutBtn = document.getElementById('logoutBtn');
   const changePassBtn = document.getElementById('changePassBtn');
 
-  // Check stored session
-  if (sessionStorage.getItem('pk_admin_auth') === 'true' || localStorage.getItem('pk_admin_auth') === 'true') {
+  // Active session check (Only keeps active during current browser tab session)
+  if (sessionStorage.getItem('pk_admin_auth') === 'true') {
     showDashboard();
   } else {
     showLogin();
   }
 
-  // Handle Login submission
+  // Handle Login submission (Admin must manually enter details)
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const username = document.getElementById('adminUsername').value.trim();
-      const password = document.getElementById('adminPassword').value.trim();
-      const loginBtn = document.getElementById('loginBtn');
+      const usernameInput = document.getElementById('adminUsername');
+      const passwordInput = document.getElementById('adminPassword');
+      const username = usernameInput ? usernameInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value.trim() : '';
+
+      if (!username || !password) {
+        alert('Please enter both admin username and password.');
+        return;
+      }
 
       const customPass = localStorage.getItem('pk_custom_pass');
       const isValid = (username.toLowerCase() === 'admin') && 
@@ -66,7 +72,6 @@ function initAuth() {
 
       if (isValid) {
         sessionStorage.setItem('pk_admin_auth', 'true');
-        localStorage.setItem('pk_admin_auth', 'true');
         showDashboard();
 
         // Background server auth sync if backend exists
@@ -81,7 +86,6 @@ function initAuth() {
             if (r.ok && ct.includes('application/json')) return r.json();
           }).then(res => {
             if (res && res.token) {
-              localStorage.setItem('pk_token', res.token);
               sessionStorage.setItem('pk_token', res.token);
             }
           }).catch(() => {});
@@ -90,14 +94,18 @@ function initAuth() {
         return;
       }
 
-      alert('Invalid credentials. Please enter Username: admin and Password: paintkart2026');
+      alert('Invalid username or password. Please check your credentials and try again.');
+      if (passwordInput) {
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
     });
   }
 
   // Handle Logout
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      if (confirm('Are you sure you want to log out?')) {
+      if (confirm('Are you sure you want to log out of the Admin Portal?')) {
         try {
           fetch('/api/auth/logout', {
             method: 'POST',
@@ -168,6 +176,10 @@ function showLogin() {
   document.getElementById('loginView').style.display = 'flex';
   document.getElementById('dashboardView').style.display = 'none';
   document.getElementById('authHeaderControls').style.display = 'none';
+  const u = document.getElementById('adminUsername');
+  const p = document.getElementById('adminPassword');
+  if (u) u.value = '';
+  if (p) p.value = '';
 }
 
 // 2. Load Bookings (Unified Server + Local Storage + Real Bookings Registry)
