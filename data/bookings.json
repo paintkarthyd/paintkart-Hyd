@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "PK-20261128-3622",
+    "name": "Vinay",
+    "phone": "8074236286",
+    "email": "vinaykambley@glail.com",
+    "projectType": "Residential Villa",
+    "service": "Industrial and pharmaceutical facility painting",
+    "location": "Banjarahills",
+    "areaScope": "Not specified",
+    "preferredDate": "Earliest available",
+    "notes": "Booked via Paintkart Website Portal",
+    "status": "New",
+    "adminNotes": "Received via WhatsApp booking",
+    "createdAt": "2026-11-28T11:20:00.000Z"
+  }
+]

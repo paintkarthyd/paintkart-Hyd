@@ -517,6 +517,12 @@
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="importWaBtn" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.88rem; background: #25D366; border-color: #25D366; color: #fff;">
+            💬 Import WhatsApp Booking
+          </button>
+          <button id="addBookingBtn" class="btn btn-outline" style="padding: 9px 16px; font-size: 0.88rem;">
+            ➕ Add Booking
+          </button>
           <button id="refreshBtn" class="btn btn-outline" style="padding: 9px 16px; font-size: 0.88rem;">
             🔄 Refresh List
           </button>
@@ -706,6 +712,95 @@
             <input type="password" id="newPass" class="form-control" required minlength="6">
           </div>
           <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import WhatsApp Booking Modal -->
+  <div class="modal-overlay" id="importWaModal">
+    <div class="modal-card" style="max-width: 580px;">
+      <div style="background: #25D366; color: #ffffff; padding: 20px 24px; position: relative;">
+        <button class="modal-close-btn close-wa-import-trigger">✕</button>
+        <h3 style="font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+          <span>💬</span> Import WhatsApp Booking
+        </h3>
+        <p style="font-size: 0.82rem; margin: 4px 0 0 0; opacity: 0.95;">
+          Paste any booking message received from a customer on WhatsApp to automatically log it into your portal.
+        </p>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <form id="importWaForm">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="waMessageText" class="form-label" style="font-weight: 700;">Paste WhatsApp Message Text:</label>
+            <textarea id="waMessageText" class="form-control" rows="8" placeholder="Paste the message received on WhatsApp, e.g.:
+*NEW PAINTING BOOKING / INQUIRY*
+Ref ID: PK-20261128-3622
+Client Name: Vinay
+Phone: 8074236286
+Email: vinaykambley@glail.com
+Project Type: Residential Villa
+Service Required: Industrial and pharmaceutical facility painting
+Location in Hyderabad: Banjarahills" required></textarea>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-outline close-wa-import-trigger" style="padding: 10px 16px;">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="padding: 10px 22px; background: #25D366; border-color: #25D366;">
+              ✓ Import to Dashboard
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Add Booking Modal -->
+  <div class="modal-overlay" id="addBookingModal">
+    <div class="modal-card" style="max-width: 580px;">
+      <div style="background: var(--primary-navy); color: #ffffff; padding: 20px 24px; position: relative;">
+        <button class="modal-close-btn close-add-trigger">✕</button>
+        <h3 style="font-size: 1.25rem; font-weight: 800;">➕ Add New Client Booking</h3>
+      </div>
+      <div class="modal-body" style="padding: 24px;">
+        <form id="addBookingForm">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Client Name *</label>
+            <input type="text" id="addName" class="form-control" required placeholder="e.g. Vinay">
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Phone Number *</label>
+            <input type="tel" id="addPhone" class="form-control" required placeholder="e.g. 8074236286">
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Email (Optional)</label>
+            <input type="email" id="addEmail" class="form-control" placeholder="e.g. client@gmail.com">
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Project Type</label>
+            <select id="addProjectType" class="form-control">
+              <option value="Residential Villa">Residential Villa</option>
+              <option value="Residential Apartment">Residential Apartment</option>
+              <option value="Pharmaceutical Facility">Pharmaceutical / Cleanroom Facility</option>
+              <option value="Industrial Facility">Industrial Warehouse / Factory</option>
+              <option value="Commercial Office / Retail">Commercial Building / Office</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Service Required *</label>
+            <input type="text" id="addService" class="form-control" required placeholder="e.g. Industrial and pharmaceutical facility painting">
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label">Hyderabad Location *</label>
+            <input type="text" id="addLocation" class="form-control" required placeholder="e.g. Banjarahills, Kondapur, Hitec City">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Notes / Requirements</label>
+            <textarea id="addNotes" class="form-control" rows="2" placeholder="e.g. Site visit requested"></textarea>
+          </div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-outline close-add-trigger" style="padding: 10px 16px;">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="padding: 10px 22px;">Save to Dashboard</button>
+          </div>
         </form>
       </div>
     </div>
