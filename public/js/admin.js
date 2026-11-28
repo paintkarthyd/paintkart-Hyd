@@ -1,88 +1,10 @@
 // PAINTKART HYDERABAD - Admin Portal Logic
 // Seamless dual-mode: Node.js Server API + Full Client-side Persistence (Firebase Hosting fallback)
 
+// Real-time dynamic bookings storage (Populated strictly by real user inquiries)
 let currentStatusFilter = 'all';
 let currentSearchQuery = '';
 let activeBookings = [];
-
-// Seeded inquiries (ensures dashboard is never empty, even on fresh static hosting)
-const INITIAL_SEEDED_BOOKINGS = [
-  {
-    id: "PK-20261128-5713",
-    name: "K. Somasekhar (Pharma Lab)",
-    phone: "+91 94400 12345",
-    email: "somasekhar@pharma.in",
-    projectType: "Pharmaceutical / Industrial Facility",
-    service: "Industrial and pharmaceutical facility painting",
-    location: "IDA Pashamylaram, Phase 3, Hyderabad",
-    areaScope: "Cleanroom block & epoxy floor (18,000 sq ft)",
-    preferredDate: "2026-11-29",
-    notes: "Need GMP cleanroom certified anti-fungal epoxy coating.",
-    status: "New",
-    adminNotes: "Client requested site inspection on Monday.",
-    createdAt: "2026-11-28T09:57:35.732Z"
-  },
-  {
-    id: "PK-20261125-9727",
-    name: "Srinivas Rao",
-    phone: "+91 98490 12345",
-    email: "srinivas@gmail.com",
-    projectType: "Residential Apartment",
-    service: "Interior and exterior painting",
-    location: "Kondapur, Hyderabad",
-    areaScope: "3BHK (1800 sq ft)",
-    preferredDate: "2026-11-30",
-    notes: "Need complete royal emulsion interior painting.",
-    status: "New",
-    adminNotes: "",
-    createdAt: "2026-11-25T12:16:31.008Z"
-  },
-  {
-    id: "PK-202611-1001",
-    name: "Dr. K. S. Reddy",
-    phone: "+91 98490 12345",
-    email: "ksreddy@medtechlabs.com",
-    projectType: "Pharmaceutical Facility",
-    service: "Industrial and pharmaceutical facility painting",
-    location: "Jinnaram / Pashamylaram IDA, Hyderabad",
-    areaScope: "Cleanroom block & epoxy floor (approx 12,000 sq ft)",
-    preferredDate: "2026-11-28",
-    notes: "Need anti-fungal epoxy coating compliant with cleanroom GMP standards.",
-    status: "Site Visit Scheduled",
-    adminNotes: "Site engineer scheduled to visit with sample swatches.",
-    createdAt: "2026-11-24T10:15:00.000Z"
-  },
-  {
-    id: "PK-202611-1002",
-    name: "Suresh Varma",
-    phone: "+91 99887 65432",
-    email: "suresh.varma@gmail.com",
-    projectType: "Residential Apartment",
-    service: "Residential apartment painting",
-    location: "Gachibowli, Hyderabad",
-    areaScope: "3 BHK Premium Flat (approx 2,400 sq ft)",
-    preferredDate: "2026-12-01",
-    notes: "Looking for luxury interior wall finish with washable royal emulsion.",
-    status: "Contacted",
-    adminNotes: "Spoke on WhatsApp. Sent texture catalogue.",
-    createdAt: "2026-11-25T08:30:00.000Z"
-  },
-  {
-    id: "PK-202611-1003",
-    name: "Ananya Rao (Arch Designs)",
-    phone: "+91 91234 56789",
-    email: "projects@archdesigns-hyd.in",
-    projectType: "Commercial Building",
-    service: "Commercial building painting",
-    location: "Financial District, Nanakramguda, Hyderabad",
-    areaScope: "Corporate office interior (8,500 sq ft)",
-    preferredDate: "2026-12-05",
-    notes: "Architects seeking painting subcontracting team for fast turnaround.",
-    status: "New",
-    adminNotes: "High priority subcontract lead. Call architect back directly.",
-    createdAt: "2026-11-25T14:10:00.000Z"
-  }
-];
 
 document.addEventListener('DOMContentLoaded', () => {
   initAuth();
@@ -271,6 +193,10 @@ async function loadBookings() {
     const raw = localStorage.getItem('pk_local_bookings');
     if (raw) {
       localBookings = JSON.parse(raw);
+      // Automatically clean out any legacy test/dummy records so only genuine user submissions appear
+      const dummyIds = new Set(['PK-202611-1001', 'PK-202611-1002', 'PK-202611-1003', 'PK-20261125-9727', 'PK-20261128-5713', 'PK-20261125-5713', 'PK-20261125-6344', 'PK-20261125-3941', 'PK-20261125-8958']);
+      localBookings = localBookings.filter(b => b && b.id && !dummyIds.has(b.id) && !b.name?.includes('(Pharma Lab)'));
+      localStorage.setItem('pk_local_bookings', JSON.stringify(localBookings));
     }
   } catch (e) {
     console.warn('Could not read local bookings:', e);
@@ -322,12 +248,7 @@ async function loadBookings() {
     }
   });
 
-  // Seed default inquiries if list is empty
-  if (map.size === 0) {
-    INITIAL_SEEDED_BOOKINGS.forEach(b => map.set(b.id, b));
-  }
-
-  // Update localStorage with merged list
+  // Update localStorage with merged real bookings list
   try {
     localStorage.setItem('pk_local_bookings', JSON.stringify(Array.from(map.values())));
   } catch (e) {}
