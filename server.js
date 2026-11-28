@@ -249,12 +249,32 @@ _Submitted via Paintkart Portal at ${new Date().toLocaleString('en-IN', { timeZo
 
       const waUrl = `https://wa.me/${ownerNumber}?text=${encodeURIComponent(waText)}`;
 
+      const emailSubject = encodeURIComponent(`[New Booking ${newBooking.id}] ${newBooking.name} - ${newBooking.service}`);
+      const emailBody = encodeURIComponent(
+`NEW PAINTING BOOKING / INQUIRY - PAINTKART HYDERABAD
+─────────────────────────────────────────────
+Ref ID: ${newBooking.id}
+Client Name: ${newBooking.name}
+Phone: ${newBooking.phone}
+Email: ${newBooking.email || 'N/A'}
+Project Type: ${newBooking.projectType || 'General'}
+Service Required: ${newBooking.service}
+Location in Hyderabad: ${newBooking.location}
+Scope / Area: ${newBooking.areaScope || 'N/A'}
+Preferred Service Date: ${newBooking.preferredDate || 'Earliest available'}
+Notes / Requirements: ${newBooking.notes || 'None provided'}
+─────────────────────────────────────────────
+Submitted via Paintkart Official Portal`
+      );
+      const emailUrl = `mailto:${adminConfig.ownerEmail || 'paintkart.hyd@gmail.com'}?subject=${emailSubject}&body=${emailBody}`;
+
       return sendJson(res, 201, {
         success: true,
         message: 'Your painting booking was recorded successfully!',
         booking: newBooking,
-        ownerPhone: adminConfig.ownerPhone || '+91 63019 65520',
+        ownerEmail: adminConfig.ownerEmail || 'paintkart.hyd@gmail.com',
         waUrl: waUrl,
+        emailUrl: emailUrl,
         waText: waText
       });
     } catch (err) {

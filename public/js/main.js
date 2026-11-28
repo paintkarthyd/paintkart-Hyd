@@ -208,7 +208,7 @@ function initBookingForm() {
       if (response.ok) {
         const result = await response.json();
         if (result.success) {
-          showConfirmationModal(result.booking, result.waUrl);
+          showConfirmationModal(result.booking, result.waUrl, result.emailUrl);
           try {
             window.open(result.waUrl, '_blank');
           } catch (err) {
@@ -265,7 +265,7 @@ _Submitted via Paintkart Portal at ${new Date().toLocaleString('en-IN', { timeZo
 }
 
 // 7. Show Confirmation Modal
-function showConfirmationModal(booking, waUrl) {
+function showConfirmationModal(booking, waUrl, emailUrl) {
   const modal = document.getElementById('confirmationModal');
   if (!modal) return;
 
@@ -279,6 +279,33 @@ function showConfirmationModal(booking, waUrl) {
   const waBtn = document.getElementById('modalWaBtn');
   if (waBtn) {
     waBtn.href = waUrl;
+  }
+
+  // Generate Email notification URL to owner
+  if (!emailUrl) {
+    const emailSubject = encodeURIComponent(`[New Booking ${booking.id}] ${booking.name} - ${booking.service}`);
+    const emailBody = encodeURIComponent(
+`NEW PAINTING BOOKING / INQUIRY - PAINTKART HYDERABAD
+─────────────────────────────────────────────
+Ref ID: ${booking.id}
+Client Name: ${booking.name}
+Phone: ${booking.phone}
+Email: ${booking.email || 'N/A'}
+Project Type: ${booking.projectType || 'General'}
+Service Required: ${booking.service}
+Location in Hyderabad: ${booking.location}
+Scope / Area: ${booking.areaScope || 'N/A'}
+Preferred Service Date: ${booking.preferredDate || 'Earliest available'}
+Notes / Requirements: ${booking.notes || 'None provided'}
+─────────────────────────────────────────────
+Submitted via Paintkart Official Portal`
+    );
+    emailUrl = `mailto:paintkart.hyd@gmail.com?subject=${emailSubject}&body=${emailBody}`;
+  }
+
+  const emailBtn = document.getElementById('modalEmailBtn');
+  if (emailBtn) {
+    emailBtn.href = emailUrl;
   }
 
   modal.classList.add('active');
